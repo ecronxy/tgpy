@@ -128,3 +128,44 @@ class GeneratorTests(unittest.TestCase):
                     main()
                 self.assertEqual(exc.exception.code, 1)
             invoke.assert_not_called()
+
+    def test_deploy_limits_targets_and_checks_replay(self):
+        from cli.main import invoke
+        import contextlib
+        import io
+
+        history = []
+
+        def fake(args, cwd, stdin=None, cloud=False):
+            if not cloud:
+                return invoke(args, cwd, stdin)
+            history.append(tuple(args[1:]))
+            if args[2:3] == ["tasks/tgpy_identity"]:
+                return "< {id:123,username:'demo_bot'}"
+            if args[2:3] == ["tasks/tgpy_replay"]:
+                fixture = json.loads(args[-1])
+                self.assertEqual(len(fixture["expected"]), 2)
+                return "< TGPY_OK_2"
+            return "ok"
+
+        argv = [
+            "tgpy",
+            "deploy",
+            str(ROOT / "examples/telebot/bot.py"),
+            "--target",
+            "123",
+            "--username",
+            "demo_bot",
+        ]
+        with (
+            patch.dict("os.environ", {"TGCLOUD_TOKEN": "app123:test"}),
+            patch("cli.main.invoke", side_effect=fake),
+            patch("sys.argv", argv),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            main()
+        self.assertEqual(
+            [x[0] for x in history],
+            ["run", "run", "fetch", "status", "push", "webhook"],
+        )
+        self.assertEqual(history[-2], ("push", "tgcloud/lib", "tgcloud/handlers"))
