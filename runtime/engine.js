@@ -22,8 +22,9 @@ try:
 except Exception as e:
  sys.print_exception(e)
  raise`)
-    let reply=null
-    for(let i=0;i<128;i++){
+    const pending = new Map()
+    let reply = null, calls = 0
+    while(true){
       mp.globals.set('_reply',JSON.stringify(reply))
       mp.runPython(`try:
  _op=_tg.step(_work,json.loads(_reply))
@@ -31,12 +32,24 @@ except Exception as e:
  sys.print_exception(e)
  raise`)
       const op=mp.globals.get('_op')
-      if(!op)return
-      const [method,params]=JSON.parse(op)
-      try { reply={value:await call(method,params)} }
-      catch(e){ reply={error:e.message||'SDK failure'} }
+      if(!op){
+        await Promise.all(pending.values())
+        return
+      }
+      const [batch, runnable]=JSON.parse(op)
+      if((calls+=batch.length)>128)throw Error('More than 128 operations in one update')
+      for(const [id,method,params] of batch){
+        pending.set(id,Promise.resolve().then(()=>call(method,params)).then(
+          value=>[id,{value}],e=>[id,{error:e.message||'SDK failure'}]))
+      }
+      if(runnable){
+        reply=null
+      }else{
+        if(!pending.size)throw Error('No pending operation')
+        reply=await Promise.race(pending.values())
+        pending.delete(reply[0])
+      }
     }
-    throw Error('More than 128 operations in one update')
   }catch(e){
     const trace=lines.lastIndexOf('Traceback (most recent call last):')
     throw Error(trace<0 ? e.message : lines.slice(trace).join('\n'))

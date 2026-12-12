@@ -5,7 +5,7 @@ Choose a small real bot pattern. First capture its behavior under the original f
 ```sh
 npm ci --ignore-scripts
 python3 -m venv .venv
-.venv/bin/python -m pip install -r examples/aiogram/requirements.txt -r examples/telebot/requirements.txt
+.venv/bin/python -m pip install -r examples/http/requirements.txt -r examples/telebot/requirements.txt
 npm test
 .venv/bin/python tests/parity.py
 ```

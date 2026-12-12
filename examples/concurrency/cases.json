@@ -1,0 +1,89 @@
+[
+  {
+    "text": "/queue",
+    "expect": [
+      {
+        "text": "ABC"
+      }
+    ]
+  },
+  {
+    "text": "/gather",
+    "expect": [
+      {
+        "text": "one"
+      },
+      {
+        "text": "two"
+      },
+      {
+        "text": "three"
+      },
+      {
+        "text": "one,two,three"
+      }
+    ]
+  },
+  {
+    "text": "/cancel",
+    "expect": [
+      {
+        "text": "clean"
+      }
+    ]
+  },
+  {
+    "text": "/recover",
+    "expect": [
+      {
+        "text": "oops 42"
+      }
+    ]
+  },
+  {
+    "text": "/wait",
+    "expect": [
+      {
+        "text": "1/1 = 3"
+      }
+    ]
+  },
+  {
+    "text": "/menu",
+    "expect": [
+      {
+        "text": "Menu",
+        "reply_markup": {
+          "inline_keyboard": [
+            [
+              {
+                "text": "A",
+                "callback_data": "A"
+              },
+              {
+                "text": "B",
+                "callback_data": "B"
+              }
+            ],
+            [
+              {
+                "text": "C",
+                "callback_data": "C"
+              }
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "text": "/file",
+    "expect": [
+      {
+        "method": "sendDocument",
+        "document": "example-file-id",
+        "caption": "Report"
+      }
+    ]
+  }
+]

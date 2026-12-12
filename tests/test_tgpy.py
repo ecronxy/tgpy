@@ -25,7 +25,7 @@ class GeneratorTests(unittest.TestCase):
         return report
 
     def test_examples(self):
-        for name in ("aiogram", "telebot"):
+        for name in ("aiogram", "telebot", "concurrency", "http"):
             with self.subTest(name=name):
                 self.entry = ROOT / "examples" / name / "bot.py"
                 self.out = self.root / name

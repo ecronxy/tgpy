@@ -78,6 +78,29 @@ class Message:
     async def answer_photo(self, photo, **kw):
         return await self.bot.send_photo(self.chat.id, photo, **kw)
 
+    async def edit_reply_markup(self, reply_markup=None, **kw):
+        return await self.bot.edit_message_reply_markup(
+            self.chat.id, self.message_id, reply_markup=reply_markup, **kw
+        )
+
+    async def answer_document(self, document, **kw):
+        return await self.bot.send_document(self.chat.id, document, **kw)
+
+    async def answer_audio(self, audio, **kw):
+        return await self.bot.send_audio(self.chat.id, audio, **kw)
+
+    async def answer_video(self, video, **kw):
+        return await self.bot.send_video(self.chat.id, video, **kw)
+
+    async def answer_animation(self, animation, **kw):
+        return await self.bot.send_animation(self.chat.id, animation, **kw)
+
+    async def answer_voice(self, voice, **kw):
+        return await self.bot.send_voice(self.chat.id, voice, **kw)
+
+    async def answer_sticker(self, sticker, **kw):
+        return await self.bot.send_sticker(self.chat.id, sticker, **kw)
+
 
 CallbackQuery = Message
 InlineKeyboardMarkup = InlineKeyboardButton = ReplyKeyboardMarkup = dict
@@ -128,6 +151,42 @@ class Bot:
         return await rpc(
             "answerCallbackQuery", callback_query_id=callback_query_id, text=text, **kw
         )
+
+    async def edit_message_reply_markup(
+        self, chat_id=None, message_id=None, *, reply_markup=None, **kw
+    ):
+        return wrap(
+            await rpc(
+                "editMessageReplyMarkup",
+                chat_id=chat_id,
+                message_id=message_id,
+                reply_markup=reply_markup,
+                **kw,
+            )
+        )
+
+    async def send_chat_action(self, chat_id, action, **kw):
+        return await rpc("sendChatAction", chat_id=chat_id, action=action, **kw)
+
+    async def send_document(self, chat_id, document, **kw):
+        return wrap(await rpc("sendDocument", chat_id=chat_id, document=document, **kw))
+
+    async def send_audio(self, chat_id, audio, **kw):
+        return wrap(await rpc("sendAudio", chat_id=chat_id, audio=audio, **kw))
+
+    async def send_video(self, chat_id, video, **kw):
+        return wrap(await rpc("sendVideo", chat_id=chat_id, video=video, **kw))
+
+    async def send_animation(self, chat_id, animation, **kw):
+        return wrap(
+            await rpc("sendAnimation", chat_id=chat_id, animation=animation, **kw)
+        )
+
+    async def send_voice(self, chat_id, voice, **kw):
+        return wrap(await rpc("sendVoice", chat_id=chat_id, voice=voice, **kw))
+
+    async def send_sticker(self, chat_id, sticker, **kw):
+        return wrap(await rpc("sendSticker", chat_id=chat_id, sticker=sticker, **kw))
 
     async def get_me(self):
         return wrap(await rpc("getMe"))
@@ -385,4 +444,58 @@ def start(entry, event):
                         v = getattr(cls, key, None)
                         if isinstance(v, State) and not v.state:
                             v.state = cls.__name__ + ":" + key
-    return dispatch(*event)
+    import asyncio
+
+    return asyncio._drive(dispatch(*event))
+
+
+class InlineKeyboardBuilder:
+    _field = "inline_keyboard"
+    _width = 8
+
+    def __init__(self, markup=None):
+        self.rows = [list(row) for row in (markup or [])]
+
+    def button(self, **kwargs):
+        return self.add(dict(kwargs))
+
+    def add(self, *buttons):
+        for button in buttons:
+            if not self.rows or len(self.rows[-1]) >= self._width:
+                self.rows.append([])
+            self.rows[-1].append(button)
+        return self
+
+    def row(self, *buttons, width=None):
+        width = self._width if width is None else width
+        if not 1 <= width <= self._width:
+            raise ValueError("invalid row width")
+        for i in range(0, len(buttons), width):
+            self.rows.append(list(buttons[i : i + width]))
+        return self
+
+    def adjust(self, *sizes, repeat=False):
+        sizes = sizes or (self._width,)
+        if any(w < 1 or w > self._width for w in sizes):
+            raise ValueError("invalid keyboard width")
+        buttons = [b for row in self.rows for b in row]
+        self.rows = []
+        pos = 0
+        while pos < len(buttons):
+            index = len(self.rows)
+            width = sizes[index % len(sizes) if repeat else min(index, len(sizes) - 1)]
+            self.rows.append(buttons[pos : pos + width])
+            pos += width
+        return self
+
+    def export(self):
+        return [[dict(button) for button in row] for row in self.rows]
+
+    def as_markup(self, **kw):
+        kw[self._field] = self.export()
+        return kw
+
+
+class ReplyKeyboardBuilder(InlineKeyboardBuilder):
+    _field = "keyboard"
+    _width = 10

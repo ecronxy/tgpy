@@ -1,0 +1,15 @@
+[
+  {
+    "text":"/quote",
+    "http":[
+      {"method":"GET","url":"https://example.org/items?q=green+tea","response":{"json":{"name":"Green tea"}}},
+      {"method":"POST","url":"https://example.org/quote","headers":{"content-type":"application/json"},"json":{"id":7},"response":{"json":{"price":9}}}
+    ],
+    "expect":[{"method":"sendMessage","text":"Green tea = 9"}]
+  },
+  {
+    "text":"/missing",
+    "http":[{"method":"GET","url":"https://example.org/missing","response":{"status":404,"text":"not found"}}],
+    "expect":[{"method":"sendMessage","text":"404"}]
+  }
+]

@@ -1,10 +1,10 @@
 # tgpy
 
-[Русский](README.ru.md) · [Instructions for AI agents](AGENTS.md) · [Compatibility](COMPATIBILITY.md)
+[Русский](README.ru.md) · [Instructions for AI agents](AGENTS.md) · [Compatibility](COMPATIBILITY.md) · [Async and HTTP guide](ASYNC.md)
 
 Run supported Python Telegram bots on [Telegram Serverless](https://core.telegram.org/bots/serverless/) while keeping the original Python files. The deployed bot needs no separate Python server. You need Python and Node.js on the build machine.
 
-**Experimental.** Supports a subset of aiogram 3 and synchronous pyTelegramBotAPI. Start with a test bot. SQLite, general pip packages, native extensions and background processes need separate ports.
+**Experimental.** Supports selected aiogram 3, synchronous pyTelegramBotAPI, asyncio, aiohttp and HTTPX APIs. Start with a test bot. The --vendor option packages compatible Python dependencies. SQLite, native extensions and persistent processes need separate ports.
 
 ## Give this to your coding agent
 
@@ -20,9 +20,13 @@ cd tgpy
 npm ci --ignore-scripts
 ./tgpy test examples/aiogram/bot.py
 ./tgpy test examples/telebot/bot.py
+./tgpy test examples/concurrency/bot.py
+./tgpy test examples/http/bot.py
 ```
 
 The first run builds MicroPython locally and caches the result. No token is needed. The [aiogram example](examples/aiogram) uses a router, a button and state shared across messages. The [telebot example](examples/telebot) handles a command and echoes text.
+
+The [concurrency example](examples/concurrency) includes multiple in-flight calls, cancellation and queue handling. The [HTTP example](examples/http) runs with strict fixtures and no outbound HTTP during replay.
 
 ## Check your bot
 

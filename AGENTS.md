@@ -1,6 +1,6 @@
 # Migrating a bot with tgpy
 
-Act as a migration engineer. Treat the user's existing bot as the specification. Keep tgpy, the bot project and generated output in separate directories. Read README.md and COMPATIBILITY.md before changing code.
+Act as a migration engineer. Treat the user's existing bot as the specification. Keep tgpy, the bot project and generated output in separate directories. Read README.md, COMPATIBILITY.md and ASYNC.md before changing code.
 
 ## 1. Inventory
 
@@ -12,7 +12,7 @@ Run `./tgpy check PATH/TO/bot.py --json` from the tgpy root. This step only read
 
 ## 3. Preserve the source
 
-Use `npm ci --ignore-scripts`. Create cases outside the bot and pass `--cases PATH`. Include rejected users, callbacks, non-text inputs, different chats and users, duplicate events, state transitions and error paths where relevant. Check that failing expectations really fail. Compare byte hashes after building.
+Use `npm ci --ignore-scripts`. For reviewed pure Python dependencies pass the same --vendor directory to every command. Use synthetic HTTP fixtures for replay and validate actual network behavior separately. Flag positive sleeps and detached tasks. Create cases outside the bot and pass `--cases PATH`. Include rejected users, callbacks, non-text inputs, different chats and users, duplicate events, state transitions and error paths where relevant. Check that failing expectations really fail. Compare byte hashes after building.
 
 When a behavior needs support, implement a reusable adapter in tgpy with tests against the native framework. Keep original .py files unchanged unless the user explicitly approves source changes. Do not remove branches, bypass auth checks, stub successful writes, move work to an undisclosed server, or call a limited port an exact migration. If a capability cannot be delivered, report that gap and keep production intact.
 

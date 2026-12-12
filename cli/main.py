@@ -120,6 +120,9 @@ def scenarios(path):
             events.append(dict(kind="message", event=msg))
         else:
             raise ValueError(f"Case {i} needs text, callback or event")
+    for event, case in zip(events, cases):
+        if "http" in case:
+            event["http"] = case["http"]
     return events, [c["expect"] for c in cases]
 
 
@@ -170,6 +173,11 @@ def main():
     parser.add_argument(
         "--out", type=Path, default=Path("out"), help="New build directory"
     )
+    parser.add_argument(
+        "--vendor",
+        type=Path,
+        help="Directory containing reviewed Python module sources",
+    )
     parser.add_argument("--username", default="test_bot", help="Bot username without @")
     parser.add_argument("--target", type=int, help="Expected bot ID for deployment")
     parser.add_argument(
@@ -177,7 +185,7 @@ def main():
     )
     args = parser.parse_args()
     try:
-        report, files = analyze(args.entry)
+        report, files = analyze(args.entry, args.vendor)
         if args.json and args.command == "check":
             print(json.dumps(report, indent=2))
         else:

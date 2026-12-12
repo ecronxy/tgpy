@@ -33,7 +33,7 @@ async def aiogram_actions(entry, events):
                 message_id=101,
                 date=1700000000,
                 chat={"id": data["chat_id"], "type": "private"},
-                text=data["text"],
+                text=data.get("text"),
             )
         )
 
@@ -41,10 +41,35 @@ async def aiogram_actions(entry, events):
         nonlocal dp, real
         dp, real = self, bot
 
+    import aiohttp
+    import httpx
+    from unittest.mock import AsyncMock
+    from urllib.parse import urlencode
+
+    async def aio_request(session, method, url, **kw):
+        assert (
+            method == "GET"
+            and url + "?" + urlencode(kw["params"])
+            == "https://example.org/items?q=green+tea"
+        )
+        response = AsyncMock()
+        response.raise_for_status = lambda: None
+        response.json.return_value = {"name": "Green tea"}
+        response.__aenter__.return_value = response
+        return response
+
+    async def httpx_send(client, request, **kw):
+        if request.url.path == "/missing":
+            return httpx.Response(404, text="not found", request=request)
+        assert request.method == "POST" and json.loads(request.content) == {"id": 7}
+        return httpx.Response(200, json={"price": 9}, request=request)
+
     dp = real = None
     with (
         patch.object(Dispatcher, "start_polling", polling),
         patch.object(Bot, "__call__", api),
+        patch.object(aiohttp.ClientSession, "_request", aio_request),
+        patch.object(httpx.AsyncClient, "send", httpx_send),
     ):
         ns = runpy.run_path(str(entry), run_name="fixture")
         await ns["main"]()
@@ -80,7 +105,7 @@ def telebot_actions(entry, events):
     return results
 
 
-for name in ["aiogram", "telebot"]:
+for name in ["aiogram", "telebot", "concurrency", "http"]:
     entry = ROOT / "examples" / name / "bot.py"
     sys.path.insert(0, str(entry.parent))
     events, expected = scenarios(entry.with_name("cases.json"))
@@ -90,7 +115,7 @@ for name in ["aiogram", "telebot"]:
         observed = replay(Path(tmp), events)
     native = (
         asyncio.run(aiogram_actions(entry, events))
-        if name == "aiogram"
+        if name != "telebot"
         else telebot_actions(entry, events)
     )
     for i, (real, cloud) in enumerate(zip(native, observed, strict=True), 1):
