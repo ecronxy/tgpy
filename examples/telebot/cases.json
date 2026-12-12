@@ -1,0 +1,4 @@
+[
+  {"text":"/start","expect":[{"method":"sendMessage","text":"Hello, Ada"}]},
+  {"text":"Привет 🐍","expect":[{"method":"sendMessage","text":"Привет 🐍"}]}
+]

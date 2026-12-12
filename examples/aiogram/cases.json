@@ -1,0 +1,9 @@
+[
+  {"text":"/start","expect":[{"method":"sendMessage","text":"Hello, Ada","reply_markup":{"inline_keyboard":[[{"text":"Help","callback_data":"help"}]]}}]},
+  {"callback":"help","expect":[{"method":"answerCallbackQuery"},{"method":"editMessageText","text":"Send /name"}]},
+  {"text":"/name","expect":[{"text":"Your name?"}]},
+  {"text":"Лена 🐍","expect":[{"text":"Saved"}]},
+  {"text":"/me","user":2,"expect":[{"text":"Unknown"}]},
+  {"text":"/me","expect":[{"text":"Лена 🐍"}]},
+  {"text":"ok","expect":[{"text":"ok"}]}
+]

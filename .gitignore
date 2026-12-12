@@ -1,0 +1,9 @@
+.cache/
+.tgcloud/
+node_modules/
+__pycache__/
+.venv/
+.env*
+*.pyc
+out/
+.ruff_cache/

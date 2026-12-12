@@ -1,0 +1,15 @@
+{
+  "name": "tgpy-serverless",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "runtime": "node cli/runtime.mjs",
+    "test": "python3 -m unittest discover -s tests -v"
+  },
+  "devDependencies": {
+    "@micropython/micropython-webassembly-pyscript": "1.29.0-6",
+    "@tgcloud/cli": "0.3.0",
+    "binaryen": "132.0.0",
+    "esbuild": "0.28.2"
+  }
+}
